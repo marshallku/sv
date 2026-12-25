@@ -75,7 +75,7 @@ Windows:
 powershell -ExecutionPolicy Bypass -c "irm https://github.com/marshallku/sv/releases/latest/download/sv-installer.ps1 | iex"
 ```
 
-Both install into `~/.cargo/bin` (`$CARGO_HOME/bin` when set) and add it to `PATH`. The archives for
+Both install into `~/.local/bin` (`%USERPROFILE%\.local\bin` on Windows) without sudo and add it to `PATH`. The archives for
 macOS (arm64, x86_64), Linux (x86_64, arm64, x86_64 musl) and Windows (x86_64) are on the
 [releases page](https://github.com/marshallku/sv/releases).
 
