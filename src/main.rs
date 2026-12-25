@@ -1,4 +1,5 @@
 mod classify;
+mod hook;
 mod policy;
 mod source;
 
@@ -51,6 +52,8 @@ enum Command {
         #[arg(required = true)]
         names: Vec<String>,
     },
+    /// Claude Code PreToolUse hook: deny tool calls that would print secrets
+    Hook,
 }
 
 #[derive(Args)]
@@ -98,6 +101,7 @@ fn run(command: Command) -> Result<ExitCode> {
             Policy::allow(&names)?;
             Ok(ExitCode::SUCCESS)
         }
+        Command::Hook => print(&format!("{}\n", hook::answer())),
     }
 }
 

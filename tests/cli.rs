@@ -216,6 +216,25 @@ fn reads_env_files_without_expanding_or_leaking() {
 }
 
 #[test]
+fn reads_a_process_environment_file() {
+    let config = TempDir::new().unwrap();
+    let file = config.path().join("environ");
+    fs::write(&file, format!("HOST=a \"b\nc\0MY_TOKEN={SECRET}\0")).unwrap();
+    sv(config.path())
+        .args(["ls", "-f"])
+        .arg(&file)
+        .assert()
+        .success()
+        .stdout("HOST\nMY_TOKEN\thidden\n");
+    sv(config.path())
+        .args(["get", "HOST", "-f"])
+        .arg(&file)
+        .assert()
+        .success()
+        .stdout("a \"b\nc\n");
+}
+
+#[test]
 fn an_unclosed_quote_is_an_error_that_does_not_quote_the_file() {
     let config = TempDir::new().unwrap();
     let file = config.path().join("broken.env");

@@ -27,10 +27,39 @@ rules missed.
 `-f` reads `[export] NAME=value` lines. It never runs or expands anything, and reports skipped lines
 by number only.
 
+## Claude Code hook
+
+`sv hook` is a `PreToolUse` hook. It denies tool calls that would print secrets and names the `sv`
+command to run instead. In `~/.claude/settings.json`:
+
+```json
+{
+    "hooks": {
+        "PreToolUse": [
+            {
+                "matcher": "Bash|PowerShell|Read|Grep",
+                "hooks": [{ "type": "command", "command": "sv hook" }]
+            }
+        ]
+    }
+}
+```
+
+| Denied | Allowed |
+|---|---|
+| `env`, `printenv`, `export -p`, `env \| grep X` | `env A=1 cmd`, `env \| cut -d= -f1`, `env > file` |
+| `echo $MY_TOKEN`, `echo ${MY_TOKEN:0:4}` | `echo ${MY_TOKEN:+set}`, `curl -H "Bearer $MY_TOKEN"` |
+| `cat .env`, `grep KEY .env`, `Get-Content .env` | `source .env`, `export $(cat .env \| xargs)`, `cp .env x` |
+| `gci env:`, `$env:MY_TOKEN` | `if ($env:MY_TOKEN) { ... }` |
+
+A call it cannot read, or a broken policy file, is denied.
+
 ## Scope
 
 This prevents accidents. It is not a security boundary: a process running as you can read whatever
-you can.
+you can. The hook judges command text, so it does not see what programs and scripts print
+(`python -c "print(os.environ)"`, `set -x`), a recursive `grep -r` that reaches a `.env`, or
+environments elsewhere (`docker exec app env`, `ssh host env`).
 
 ## Install
 

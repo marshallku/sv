@@ -48,7 +48,22 @@ pub fn from_file(path: &Path) -> Result<EnvFile> {
     let Ok(text) = String::from_utf8(bytes) else {
         bail!("{} is not valid UTF-8", path.display());
     };
+    if text.contains('\0') {
+        return Ok(parse_environ(&text));
+    }
     parse(text.trim_start_matches('\u{feff}')).with_context(|| format!("failed to parse {}", path.display()))
+}
+
+/// `/proc/PID/environ`: raw `NAME=value` entries, each ended by a NUL.
+fn parse_environ(text: &str) -> EnvFile {
+    let entries = text.split('\0').filter_map(|entry| entry.split_once('='));
+    let variables = entries
+        .map(|(name, value)| (name.to_owned(), Some(value.to_owned())))
+        .collect();
+    EnvFile {
+        variables,
+        skipped: Vec::new(),
+    }
 }
 
 fn parse(text: &str) -> Result<EnvFile> {
