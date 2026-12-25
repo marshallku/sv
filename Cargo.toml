@@ -26,6 +26,10 @@ tree-sitter-powershell = "0.26.6"
 assert_cmd = "2"
 predicates = "3"
 
+# dist skips packages that are not published to crates.io unless told otherwise.
+[package.metadata.dist]
+dist = true
+
 [lints.clippy]
 unwrap_used = "warn"
 string_slice = "warn"
@@ -40,3 +44,6 @@ lto = "thin"
 codegen-units = 1
 strip = true
 overflow-checks = true
+
+[profile.dist]
+inherits = "release"
