@@ -1,0 +1,38 @@
+[package]
+name = "sv"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+description = "Look at environment variables without dumping secrets into an agent transcript"
+license = "MIT"
+authors = ["Marshall Ku <marshall@kakao.com>"]
+repository = "https://github.com/marshallku/sv"
+readme = "README.md"
+publish = false
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4.5", features = ["derive"] }
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+tempfile = "3"
+toml = "0.8"
+
+[dev-dependencies]
+assert_cmd = "2"
+predicates = "3"
+
+[lints.clippy]
+unwrap_used = "warn"
+string_slice = "warn"
+cast_possible_truncation = "warn"
+cast_sign_loss = "warn"
+cast_possible_wrap = "warn"
+let_underscore_must_use = "warn"
+unused_result_ok = "warn"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+overflow-checks = true
